@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checklist Habitaciones GMAO - Emalec</title>
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Checklist Emalec" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <style>
+    :root{
+      --bg:#f4f7f8; --panel:#ffffff; --line:#d9e1e7; --text:#0f172a; --muted:#64748b;
+      --accent:#0f766e; --accent-soft:#ecfdf5; --ok:#16a34a; --ok-bg:#effdf4;
+      --nok:#dc2626; --nok-bg:#fff1f2; --rep:#d97706; --rep-bg:#fff7ed;
+      --shadow:0 10px 30px rgba(0,0,0,.08); --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:Segoe UI,Arial,sans-serif;color:var(--text);
+      background:linear-gradient(135deg,#f4f7f8,#eefbf6);
+    }
+    .app{padding:18px}
+    .topbar,.panel{
+      background:rgba(255,255,255,.94); border:1px solid #e7edf2; box-shadow:var(--shadow); border-radius:26px;
+    }
+    .topbar{
+      padding:18px 22px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:16px;
+    }
+    .title h1{margin:0;font-size:30px}
+    .title p{margin:6px 0 0;color:var(--muted)}
+    .badge{
+      display:inline-block; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:800;
+      background:var(--accent-soft); color:#065f46; border:1px solid #c7f0db; margin-right:8px; margin-bottom:6px;
+    }
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+    button{
+      border:1px solid #cfd7df; background:#fff; border-radius:14px; padding:10px 14px; font-weight:700; cursor:pointer;
+    }
+    button.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+    button.small{padding:7px 10px; font-size:12px; border-radius:12px}
+    button.ok.active{background:var(--ok-bg); color:#166534; border-color:#86efac}
+    button.nok.active{background:var(--nok-bg); color:#991b1b; border-color:#fda4af}
+    button.rep.active{background:var(--rep-bg); color:#92400e; border-color:#fdba74}
+    button.ghost-danger{background:#fff5f5; color:#b91c1c; border-color:#fecaca}
+    .layout{display:grid; grid-template-columns:340px 1fr 430px; gap:16px}
+    .panel{padding:16px; min-height:760px}
+    h2{margin:0 0 12px; font-size:20px}
+    h3{margin:0 0 10px; font-size:16px}
+    .section{margin-bottom:16px}
+    .helper{font-size:12px; color:var(--muted)}
+    label{display:block; font-size:13px; font-weight:800; margin-bottom:6px}
+    input[type=text], input[type=date], input[type=number], textarea, select{
+      width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:14px; font:inherit; background:#fff;
+    }
+    textarea{resize:vertical; min-height:84px}
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px}
+    .editor-card, .zone-card, .point-card, .mini-card{
+      border:1px solid #e7edf2; border-radius:18px; background:#fff;
+    }
+    .editor-card, .point-card, .mini-card{padding:14px}
+    .zones{display:flex; flex-direction:column; gap:10px; max-height:680px; overflow:auto; padding-right:4px}
+    .zone-card{padding:12px}
+    .zone-card.active{border-color:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,.12)}
+    .zone-head{display:flex; justify-content:space-between; align-items:center; gap:10px}
+    .pill{
+      display:inline-block; font-size:11px; padding:4px 8px; border-radius:999px; border:1px solid var(--line); color:#374151; background:#fff; margin-right:6px; margin-top:6px;
+    }
+    .point-list{margin-top:10px; display:flex; flex-direction:column; gap:8px}
+    .point-row{
+      border:1px solid #ecf0f4; border-radius:14px; padding:10px; background:#fff;
+    }
+    .point-row.active{border-color:#10b981; background:#f8fffb}
+    .point-top{display:flex; justify-content:space-between; gap:8px; align-items:flex-start}
+    .inline{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+    .preview-shell{
+      background:#e5e7eb; border-radius:24px; padding:16px; height:960px; overflow:auto;
+    }
+    .paper{
+      background:#fff; border-radius:24px; padding:24px; max-width:980px; min-height:1120px; margin:0 auto; box-shadow:0 20px 40px rgba(0,0,0,.15);
+    }
+    .report-header{
+      display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px; border:1px solid #e5e7eb; border-radius:20px; margin-bottom:16px;
+    }
+    .logo{
+      padding:12px 16px; border-radius:16px; background:var(--accent-soft); border:1px solid #a7f3d0; color:#065f46; font-weight:800;
+    }
+    .zone-preview{
+      border:1px solid #e7edf2; border-radius:20px; overflow:hidden; margin-bottom:16px;
+    }
+    .zh{
+      padding:14px 16px; background:#f8fafc; border-bottom:1px solid #e7edf2; display:flex; justify-content:space-between; gap:10px; align-items:center;
+    }
+    .point{
+      border-top:1px solid #eef2f7; padding:14px 16px;
+    }
+    .point:first-child{border-top:none}
+    .point-title{font-weight:800}
+    .status{display:flex; gap:8px; flex-wrap:wrap}
+    .meta-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
+    .thumbs{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+    .thumb{
+      border:1px dashed #cbd5e1; border-radius:14px; min-height:94px; background:#fafafa;
+      display:flex; flex-direction:column; justify-content:center; align-items:center; padding:10px; text-align:center; gap:6px; color:#475569;
+    }
+    .thumb img{width:100%; height:96px; object-fit:cover; border-radius:10px; display:block}
+    .measure-row{
+      border:1px solid #eef2f7; border-radius:14px; padding:10px; margin-top:8px; background:#fcfcfd;
+    }
+    .json{
+      white-space:pre-wrap; background:#0b1020; color:#e5e7eb; border-radius:18px; padding:14px; max-height:280px; overflow:auto; font-size:12px;
+    }
+    @media (max-width:1450px){
+      .layout{grid-template-columns:1fr}
+      .panel{min-height:auto}
+      .preview-shell{height:760px}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="title">
+      <div>
+        <span class="badge">Checklist por zonas</span>
+        <span class="badge">OK / NOK / Reparado</span>
+        <span class="badge">Fotos antes / después</span>
+        <span class="badge">Campos de medida</span>
+      </div>
+      <h1>Checklist habitaciones Emalec</h1>
+      <p>Base operativa para técnicos: zonas, puntos editables, estados, observaciones, fotos y lecturas técnicas.</p>
+    </div>
+    <div class="toolbar">
+      <button onclick="resetDemo()">Reiniciar</button>
+      <button onclick="copyJson()">Copiar JSON</button>
+      <button class="primary" onclick="downloadJson()">Descargar JSON</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <h2>Zonas</h2>
+
+      <div class="editor-card section">
+        <label>Nombre checklist</label>
+        <input id="checklistName" type="text" value="Mantenimiento Preventivo Check-list Emalec" oninput="renderAll()" />
+      </div>
+
+      <div class="editor-card section">
+        <div class="grid2">
+          <div>
+            <label>Nueva zona</label>
+            <input id="newZoneName" type="text" placeholder="Ej. Pasillo" />
+          </div>
+          <div style="display:flex;align-items:end">
+            <button class="primary" style="width:100%" onclick="addZone()">Añadir zona</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="zones" id="zonesList"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Vista previa técnico / informe</h2>
+      <div class="helper section">Aquí ves cómo quedaría el checklist y qué opciones tendría el técnico en cada punto.</div>
+      <div class="preview-shell">
+        <div class="paper" id="paper"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Editor</h2>
+      <div id="editor"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function uid(){ return 'id_' + Math.random().toString(36).slice(2,10); }
+
+function createPoint(text, opts={}){
+  return {
+    id: uid(),
+    text,
+    status: opts.status || 'ok',
+    notes: opts.notes || '',
+    allowAntes: !!opts.allowAntes,
+    allowDespues: !!opts.allowDespues,
+    requireNotes: !!opts.requireNotes,
+    requirePhotoOnNok: !!opts.requirePhotoOnNok,
+    type: opts.type || 'check',
+    measures: opts.measures || [],
+    photosAntes: [],
+    photosDespues: []
+  };
+}
+
+function baseState(){
+  return {
+    checklistName: 'Mantenimiento Preventivo Check-list Emalec',
+    meta: {
+      cliente: 'Hilton',
+      hotel: 'Hilton Barcelona',
+      habitacion: '921',
+      tecnico: 'Jordi Uroz',
+      fecha: '2026-03-26',
+      comentarios: ''
+    },
+    zones: [
+      {
+        id: uid(),
+        name: 'Recibidor',
+        points: [
+          createPoint('Revisar estado del exterior de la puerta del dormitorio', {allowAntes:true,allowDespues:true}),
+          createPoint('Comprobar funcionamiento y firmeza de pestillo y mirilla'),
+          createPoint('Verificar cierre automático del muelle y estado de burletes'),
+          createPoint('Verificar alineación y ruidos en bisagras'),
+          createPoint('Verificar estado y fijación del tope de puerta'),
+          createPoint('Comprobar estado y visibilidad del plano de emergencia'),
+          createPoint('Verificar marcaje e identificación del cuadro eléctrico'),
+          createPoint('Inspeccionar estado del techo'),
+          createPoint('Verificar estado del marco y espejo')
+        ]
+      },
+      {
+        id: uid(),
+        name: 'Aire acondicionado',
+        points: [
+          createPoint('Verificar estado de filtrina y limpieza del tren de ventilación'),
+          createPoint('Verificar limpieza y correcta apertura de lamas en rejilla'),
+          createPoint('Comprobar funcionamiento de compuerta de aportación de aire primario'),
+          createPoint('Inspeccionar manchas de aceite en tuberías, enlaces y conexiones', {allowAntes:true,allowDespues:true}),
+          createPoint('Comprobar funcionamiento del termostato'),
+          createPoint('Verificar ruidos anómalos en conductos o rejillas'),
+          createPoint('Comprobar funcionamiento en frío y calor'),
+          createPoint('Lectura temperatura modo frío y calor', {
+            type:'measure',
+            measures:[
+              {id:uid(), label:'Tª modo frío', unit:'°C', value:''},
+              {id:uid(), label:'Tª modo calor', unit:'°C', value:''}
+            ]
+          })
+        ]
+      },
+      {
+        id: uid(),
+        name: 'Baño',
+        points: [
+          createPoint('Siliconar juntas de bañera o ducha', {allowAntes:true,allowDespues:true}),
+          createPoint('Hacer boradas en azulejos', {allowAntes:true,allowDespues:true}),
+          createPoint('Sustituir perfil plástico transparente de mampara'),
+          createPoint('Limpiar y aplicar nueva silicona en juntas de lavamanos'),
+          createPoint('Inspeccionar esmalte de bañera y plato de ducha', {allowAntes:true,allowDespues:true}),
+          createPoint('Comprobar boradas de paredes'),
+          createPoint('Comprobar y accionar llaves generales, patinillos y llaves de paso'),
+          createPoint('Limpiar y descalcificar cartucho de grifos y válvula termostática'),
+          createPoint('Limpiar y descalcificar rociadores'),
+          createPoint('Comprobar mandos de válvula termostática y tope 38 ºC'),
+          createPoint('Cambiar perlizadores'),
+          createPoint('Desmontar y limpiar sumideros'),
+          createPoint('Verificar drenaje de sumideros'),
+          createPoint('Análisis del agua', {type:'text'}),
+          createPoint('Lectura ACS caliente', {
+            type:'measure',
+            measures:[
+              {id:uid(),label:'Cloro',unit:'ppm',value:''},
+              {id:uid(),label:'pH',unit:'',value:''},
+              {id:uid(),label:'Turbidez',unit:'NTU',value:''},
+              {id:uid(),label:'T ºC',unit:'°C',value:''}
+            ]
+          }),
+          createPoint('Lectura agua fría', {
+            type:'measure',
+            measures:[
+              {id:uid(),label:'Cloro',unit:'ppm',value:''},
+              {id:uid(),label:'pH',unit:'',value:''},
+              {id:uid(),label:'Turbidez',unit:'NTU',value:''},
+              {id:uid(),label:'T ºC',unit:'°C',value:''}
+            ]
+          }),
+          createPoint('Comprobar funcionamiento y estanqueidad de descarga del WC'),
+          createPoint('Comprobar estado y fijación de tapa y tornillos del WC'),
+          createPoint('Comprobar iluminación del baño, espejo y espejo de aumento'),
+          createPoint('Comprobar funcionamiento y fijación de interruptores y enchufe'),
+          createPoint('Comprobar funcionamiento del secador'),
+          createPoint('Revisar estado y fijación de encimera de lavamanos', {allowAntes:true,allowDespues:true}),
+          createPoint('Revisar estado y fijación de colgadores y percheros'),
+          createPoint('Revisar estado y fijación de soportes de jaboneras'),
+          createPoint('Revisar pintura del techo del baño, placas y perfilería', {allowAntes:true,allowDespues:true}),
+          createPoint('Revisar pintura en tapetas, puertas y marcos', {allowAntes:true,allowDespues:true}),
+          createPoint('Comprobar funcionamiento de la extracción del baño'),
+          createPoint('Velocidad del aire extraído', {
+            type:'measure',
+            measures:[{id:uid(),label:'Velocidad aire extraído',unit:'m/s',value:''}]
+          })
+        ]
+      },
+      {
+        id: uid(),
+        name: 'Dormitorio',
+        points: [
+          createPoint('Limpiar y comprobar oxidación del rociador'),
+          createPoint('Ajustar, limpiar y lubricar herrajes de armarios'),
+          createPoint('Verificar y ajustar cajones y barra para perchas'),
+          createPoint('Revisar estado del vinilo del armario'),
+          createPoint('Verificar mueble minibar, cajoneras y armario'),
+          createPoint('Verificar temperatura y funcionamiento del minibar', {
+            type:'measure',
+            measures:[{id:uid(),label:'Temperatura minibar',unit:'°C',value:''}]
+          }),
+          createPoint('Revisar estado y estabilidad de la base de mesa de café y té'),
+          createPoint('Verificar estado físico y fijación del soporte de plancha'),
+          createPoint('Comprobar estado cristales mesas de noche, cajones y patas metálicas'),
+          createPoint('Revisar estado y fijación de paneles del cabezal'),
+          createPoint('Comprobar arañazos leves en mobiliario y puertas', {allowAntes:true,allowDespues:true}),
+          createPoint('Revisar estado del papel de pared'),
+          createPoint('Revisar estado de pintura en patas del mobiliario', {allowAntes:true,allowDespues:true}),
+          createPoint('Verificar estado de zócalos'),
+          createPoint('Verificar iluminación general de la habitación'),
+          createPoint('Verificar estado, limpieza y fijación del embellecedor de luminaria del pasillo'),
+          createPoint('Verificar funcionamiento y fijación de interruptores y enchufes'),
+          createPoint('Verificar funcionamiento del TV y mando'),
+          createPoint('Revisar estado del marco del TV'),
+          createPoint('Verificar conexiones y funcionamiento de teléfono y puertos USB/USC'),
+          createPoint('Comprobar estado de techos'),
+          createPoint('Verificar estanqueidad de la ventana'),
+          createPoint('Verificar funcionamiento y fijación de rieles de cortinas')
+        ]
+      },
+      {
+        id: uid(),
+        name: 'Reportar',
+        points: [
+          createPoint('Incidencias generales / reportar', {type:'text', notes:''})
+        ]
+      }
+    ]
+  };
+}
+
+let state = baseState();
+let selectedZoneId = state.zones[0].id;
+let selectedPointId = state.zones[0].points[0].id;
+
+function selectedZone(){
+  return state.zones.find(z => z.id === selectedZoneId) || null;
+}
+function selectedPoint(){
+  const z = selectedZone();
+  return z ? z.points.find(p => p.id === selectedPointId) || null : null;
+}
+
+function selectZone(id){
+  selectedZoneId = id;
+  selectedPointId = selectedZone()?.points[0]?.id || null;
+  renderAll();
+}
+function selectPoint(id){
+  selectedPointId = id;
+  renderAll();
+}
+
+function addZone(){
+  const el = document.getElementById('newZoneName');
+  const name = (el.value || '').trim();
+  if(!name) return;
+  const z = {id:uid(), name, points:[]};
+  state.zones.push(z);
+  selectedZoneId = z.id;
+  selectedPointId = null;
+  el.value = '';
+  renderAll();
+}
+function renameZone(zoneId, value){
+  const z = state.zones.find(x => x.id === zoneId);
+  if(z){ z.name = value; renderAll(); }
+}
+function removeZone(zoneId){
+  if(!confirm('Eliminar zona y todos sus puntos?')) return;
+  state.zones = state.zones.filter(z => z.id !== zoneId);
+  selectedZoneId = state.zones[0]?.id || null;
+  selectedPointId = state.zones[0]?.points[0]?.id || null;
+  renderAll();
+}
+
+function addPoint(zoneId){
+  const z = state.zones.find(x => x.id === zoneId);
+  if(!z) return;
+  const p = createPoint('Nuevo punto de checklist');
+  z.points.push(p);
+  selectedZoneId = z.id;
+  selectedPointId = p.id;
+  renderAll();
+}
+function removePoint(zoneId, pointId){
+  const z = state.zones.find(x => x.id === zoneId);
+  if(!z) return;
+  z.points = z.points.filter(p => p.id !== pointId);
+  selectedPointId = z.points[0]?.id || null;
+  renderAll();
+}
+function movePoint(zoneId, pointId, dir){
+  const z = state.zones.find(x => x.id === zoneId);
+  if(!z) return;
+  const i = z.points.findIndex(p => p.id === pointId);
+  const t = i + dir;
+  if(i < 0 || t < 0 || t >= z.points.length) return;
+  [z.points[i], z.points[t]] = [z.points[t], z.points[i]];
+  renderAll();
+}
+function updatePointField(field, value){
+  const p = selectedPoint();
+  if(!p) return;
+  p[field] = value;
+  renderAll();
+}
+function setStatus(pointId, status){
+  state.zones.forEach(z => {
+    const p = z.points.find(x => x.id === pointId);
+    if(p) p.status = status;
+  });
+  renderAll();
+}
+function addMeasure(){
+  const p = selectedPoint();
+  if(!p) return;
+  p.measures.push({id:uid(), label:'Nueva medida', unit:'', value:''});
+  renderAll();
+}
+function updateMeasure(mid, field, value){
+  const p = selectedPoint();
+  if(!p) return;
+  const m = p.measures.find(x => x.id === mid);
+  if(m){ m[field] = value; renderAll(); }
+}
+function removeMeasure(mid){
+  const p = selectedPoint();
+  if(!p) return;
+  p.measures = p.measures.filter(x => x.id !== mid);
+  renderAll();
+}
+function fakePhoto(pointId, mode){
+  state.zones.forEach(z => {
+    const p = z.points.find(x => x.id === pointId);
+    if(p){
+      const arr = mode === 'antes' ? p.photosAntes : p.photosDespues;
+      arr.push({
+        id: uid(),
+        url: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=800&auto=format&fit=crop&sig=' + Math.floor(Math.random()*9999)
+      });
+    }
+  });
+  renderAll();
+}
+function removePhoto(pointId, mode, photoId){
+  state.zones.forEach(z => {
+    const p = z.points.find(x => x.id === pointId);
+    if(p){
+      if(mode === 'antes') p.photosAntes = p.photosAntes.filter(f => f.id !== photoId);
+      else p.photosDespues = p.photosDespues.filter(f => f.id !== photoId);
+    }
+  });
+  renderAll();
+}
+
+function renderZones(){
+  const box = document.getElementById('zonesList');
+  box.innerHTML = '';
+  state.zones.forEach(zone => {
+    const ok = zone.points.filter(p => p.status === 'ok').length;
+    const nok = zone.points.filter(p => p.status === 'nok').length;
+    const rep = zone.points.filter(p => p.status === 'rep').length;
+    const div = document.createElement('div');
+    div.className = 'zone-card' + (zone.id === selectedZoneId ? ' active' : '');
+    div.innerHTML = `
+      <div class="zone-head">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:800">${zone.name}</div>
+          <div>
+            <span class="pill">${zone.points.length} puntos</span>
+            <span class="pill">OK ${ok}</span>
+            <span class="pill">NOK ${nok}</span>
+            <span class="pill">Rep. ${rep}</span>
+          </div>
+        </div>
+        <div class="inline">
+          <button class="small" onclick="event.stopPropagation();addPoint('${zone.id}')">+ Punto</button>
+          <button class="small ghost-danger" onclick="event.stopPropagation();removeZone('${zone.id}')">Eliminar</button>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <label>Nombre zona</label>
+        <input type="text" value="${escapeHtml(zone.name)}" onclick="event.stopPropagation()" oninput="renameZone('${zone.id}', this.value)" />
+      </div>
+      <div class="point-list">
+        ${zone.points.map((point, idx) => `
+          <div class="point-row ${point.id === selectedPointId ? 'active' : ''}" onclick="selectZone('${zone.id}');selectPoint('${point.id}')">
+            <div class="point-top">
+              <div style="flex:1">
+                <div style="font-weight:700">${idx+1}. ${point.text}</div>
+                <div class="helper">Tipo: ${labelType(point.type)} · Fotos A:${point.photosAntes.length} D:${point.photosDespues.length}</div>
+              </div>
+              <div class="inline">
+                <button class="small" onclick="event.stopPropagation();movePoint('${zone.id}','${point.id}',-1)">↑</button>
+                <button class="small" onclick="event.stopPropagation();movePoint('${zone.id}','${point.id}',1)">↓</button>
+                <button class="small ghost-danger" onclick="event.stopPropagation();removePoint('${zone.id}','${point.id}')">✕</button>
+              </div>
+            </div>
+            <div class="inline" style="margin-top:8px">
+              <button class="small ok ${point.status==='ok'?'active':''}">OK</button>
+              <button class="small nok ${point.status==='nok'?'active':''}">NOK</button>
+              <button class="small rep ${point.status==='rep'?'active':''}">Reparado</button>
+            </div>
+          </div>
+        `).join('') || '<div class="helper">Sin puntos</div>'}
+      </div>
+    `;
+    div.onclick = () => selectZone(zone.id);
+    box.appendChild(div);
+  });
+}
+
+function labelType(type){
+  if(type === 'measure') return 'medida';
+  if(type === 'text') return 'texto libre';
+  return 'check';
+}
+
+function renderPaper(){
+  const paper = document.getElementById('paper');
+  const m = state.meta;
+  paper.innerHTML = `
+    <div class="report-header">
+      <div>
+        <div style="font-size:12px;text-transform:uppercase;letter-spacing:.2em;color:#6b7280">EMALEC IBÉRICA</div>
+        <div style="font-size:22px;font-weight:800">${escapeHtml(state.checklistName)}</div>
+        <div class="helper" style="margin-top:6px">${escapeHtml(m.hotel)} · Habitación ${escapeHtml(m.habitacion)} · ${escapeHtml(m.fecha)}</div>
+      </div>
+      <div class="logo">Vista técnico / PDF</div>
+    </div>
+
+    <div class="grid3" style="margin-bottom:16px">
+      <div class="mini-card"><div class="helper">Cliente</div><div style="font-weight:800">${escapeHtml(m.cliente)}</div></div>
+      <div class="mini-card"><div class="helper">Hotel</div><div style="font-weight:800">${escapeHtml(m.hotel)}</div></div>
+      <div class="mini-card"><div class="helper">Técnico</div><div style="font-weight:800">${escapeHtml(m.tecnico)}</div></div>
+    </div>
+
+    ${state.zones.map(zone => `
+      <div class="zone-preview">
+        <div class="zh">
+          <div style="font-weight:800">Zona: ${escapeHtml(zone.name)}</div>
+          <div>
+            <span class="pill">${zone.points.length} puntos</span>
+            <span class="pill">OK ${zone.points.filter(p=>p.status==='ok').length}</span>
+            <span class="pill">NOK ${zone.points.filter(p=>p.status==='nok').length}</span>
+            <span class="pill">Rep. ${zone.points.filter(p=>p.status==='rep').length}</span>
+          </div>
+        </div>
+        ${zone.points.map(point => `
+          <div class="point">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+              <div style="flex:1">
+                <div class="point-title">${escapeHtml(point.text)}</div>
+                ${point.notes ? `<div class="helper" style="margin-top:6px">Observación: ${escapeHtml(point.notes)}</div>` : ''}
+              </div>
+              <div class="status">
+                <button class="small ok ${point.status==='ok'?'active':''}" onclick="setStatus('${point.id}','ok')">OK</button>
+                <button class="small nok ${point.status==='nok'?'active':''}" onclick="setStatus('${point.id}','nok')">NOK</button>
+                <button class="small rep ${point.status==='rep'?'active':''}" onclick="setStatus('${point.id}','rep')">Reparado</button>
+              </div>
+            </div>
+
+            ${point.type === 'measure' ? `
+              <div style="margin-top:10px">
+                ${point.measures.map(measure => `
+                  <div class="measure-row">
+                    <div class="grid3">
+                      <div>
+                        <div class="helper">Medida</div>
+                        <div style="font-weight:700">${escapeHtml(measure.label)}</div>
+                      </div>
+                      <div>
+                        <div class="helper">Valor</div>
+                        <div style="font-weight:700">${escapeHtml(measure.value || '—')}</div>
+                      </div>
+                      <div>
+                        <div class="helper">Unidad</div>
+                        <div style="font-weight:700">${escapeHtml(measure.unit || '—')}</div>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="meta-grid">
+              <div class="mini-card">
+                <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+                  <div style="font-weight:800">Fotos ANTES</div>
+                  ${point.allowAntes ? `<button class="small" onclick="fakePhoto('${point.id}','antes')">+ Añadir</button>` : '<span class="helper">No aplica</span>'}
+                </div>
+                <div class="thumbs">
+                  ${point.allowAntes ? (
+                    point.photosAntes.length
+                      ? point.photosAntes.map(ph => `<div class="thumb"><img src="${ph.url}" alt="antes"><button class="small ghost-danger" onclick="removePhoto('${point.id}','antes','${ph.id}')">Quitar</button></div>`).join('')
+                      : '<div class="thumb">Sin fotos ANTES</div>'
+                  ) : '<div class="thumb">Desactivado</div>'}
+                </div>
+              </div>
+
+              <div class="mini-card">
+                <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+                  <div style="font-weight:800">Fotos DESPUÉS</div>
+                  ${point.allowDespues ? `<button class="small" onclick="fakePhoto('${point.id}','despues')">+ Añadir</button>` : '<span class="helper">No aplica</span>'}
+                </div>
+                <div class="thumbs">
+                  ${point.allowDespues ? (
+                    point.photosDespues.length
+                      ? point.photosDespues.map(ph => `<div class="thumb"><img src="${ph.url}" alt="despues"><button class="small ghost-danger" onclick="removePhoto('${point.id}','despues','${ph.id}')">Quitar</button></div>`).join('')
+                      : '<div class="thumb">Sin fotos DESPUÉS</div>'
+                  ) : '<div class="thumb">Desactivado</div>'}
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderEditor(){
+  const z = selectedZone();
+  const p = selectedPoint();
+  const editor = document.getElementById('editor');
+
+  const meta = state.meta;
+
+  if(!z){
+    editor.innerHTML = '<div class="editor-card">No hay zonas.</div>';
+    return;
+  }
+
+  if(!p){
+    editor.innerHTML = `
+      <div class="editor-card">
+        <h3>Zona seleccionada: ${escapeHtml(z.name)}</h3>
+        <div class="helper">Añade un punto para editarlo.</div>
+        <div style="margin-top:12px"><button class="primary" onclick="addPoint('${z.id}')">Añadir punto</button></div>
+      </div>
+    `;
+    return;
+  }
+
+  editor.innerHTML = `
+    <div class="editor-card section">
+      <h3>Datos generales</h3>
+      <div class="grid2">
+        <div>
+          <label>Cliente</label>
+          <input type="text" value="${escapeHtml(meta.cliente)}" oninput="state.meta.cliente=this.value;renderAll()" />
+        </div>
+        <div>
+          <label>Hotel</label>
+          <input type="text" value="${escapeHtml(meta.hotel)}" oninput="state.meta.hotel=this.value;renderAll()" />
+        </div>
+        <div>
+          <label>Habitación</label>
+          <input type="text" value="${escapeHtml(meta.habitacion)}" oninput="state.meta.habitacion=this.value;renderAll()" />
+        </div>
+        <div>
+          <label>Técnico</label>
+          <input type="text" value="${escapeHtml(meta.tecnico)}" oninput="state.meta.tecnico=this.value;renderAll()" />
+        </div>
+        <div>
+          <label>Fecha</label>
+          <input type="date" value="${escapeHtml(meta.fecha)}" oninput="state.meta.fecha=this.value;renderAll()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-card section">
+      <h3>${escapeHtml(z.name)} · punto seleccionado</h3>
+
+      <div class="section">
+        <label>Texto del punto</label>
+        <textarea oninput="updatePointField('text', this.value)">${escapeHtml(p.text)}</textarea>
+      </div>
+
+      <div class="grid2 section">
+        <div>
+          <label>Tipo de punto</label>
+          <select onchange="updatePointField('type', this.value)">
+            <option value="check" ${p.type==='check'?'selected':''}>Checklist simple</option>
+            <option value="measure" ${p.type==='measure'?'selected':''}>Campo de medida</option>
+            <option value="text" ${p.type==='text'?'selected':''}>Texto libre / reportar</option>
+          </select>
+        </div>
+        <div>
+          <label>Estado</label>
+          <div class="inline">
+            <button class="small ok ${p.status==='ok'?'active':''}" onclick="updatePointField('status','ok')">OK</button>
+            <button class="small nok ${p.status==='nok'?'active':''}" onclick="updatePointField('status','nok')">NOK</button>
+            <button class="small rep ${p.status==='rep'?'active':''}" onclick="updatePointField('status','rep')">Reparado</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <label>Observación / incidencia</label>
+        <textarea oninput="updatePointField('notes', this.value)">${escapeHtml(p.notes)}</textarea>
+      </div>
+
+      <div class="grid2 section">
+        <div class="mini-card">
+          <div style="font-weight:800">Fotos ANTES</div>
+          <div class="helper">El técnico verá el botón de carga previa</div>
+          <div style="margin-top:10px"><input type="checkbox" ${p.allowAntes?'checked':''} onchange="updatePointField('allowAntes', this.checked)" /> Permitir fotos ANTES</div>
+        </div>
+        <div class="mini-card">
+          <div style="font-weight:800">Fotos DESPUÉS</div>
+          <div class="helper">El técnico verá el botón de carga final</div>
+          <div style="margin-top:10px"><input type="checkbox" ${p.allowDespues?'checked':''} onchange="updatePointField('allowDespues', this.checked)" /> Permitir fotos DESPUÉS</div>
+        </div>
+      </div>
+
+      <div class="grid2 section">
+        <div class="mini-card">
+          <div style="font-weight:800">Obligar observación</div>
+          <div class="helper">Útil para NOK o reparado</div>
+          <div style="margin-top:10px"><input type="checkbox" ${p.requireNotes?'checked':''} onchange="updatePointField('requireNotes', this.checked)" /> Requiere observación</div>
+        </div>
+        <div class="mini-card">
+          <div style="font-weight:800">Obligar foto en NOK</div>
+          <div class="helper">Para evidencias</div>
+          <div style="margin-top:10px"><input type="checkbox" ${p.requirePhotoOnNok?'checked':''} onchange="updatePointField('requirePhotoOnNok', this.checked)" /> Requiere foto si está NOK</div>
+        </div>
+      </div>
+
+      ${p.type === 'measure' ? `
+        <div class="section">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <label style="margin:0">Campos de medida</label>
+            <button class="small" onclick="addMeasure()">+ Medida</button>
+          </div>
+          <div style="margin-top:10px">
+            ${p.measures.map(measure => `
+              <div class="measure-row">
+                <div class="grid3">
+                  <div>
+                    <label>Etiqueta</label>
+                    <input type="text" value="${escapeHtml(measure.label)}" oninput="updateMeasure('${measure.id}','label',this.value)" />
+                  </div>
+                  <div>
+                    <label>Unidad</label>
+                    <input type="text" value="${escapeHtml(measure.unit)}" oninput="updateMeasure('${measure.id}','unit',this.value)" />
+                  </div>
+                  <div>
+                    <label>Valor demo</label>
+                    <input type="text" value="${escapeHtml(measure.value)}" oninput="updateMeasure('${measure.id}','value',this.value)" />
+                  </div>
+                </div>
+                <div style="margin-top:8px">
+                  <button class="small ghost-danger" onclick="removeMeasure('${measure.id}')">Eliminar medida</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="inline">
+        <button onclick="fakePhoto('${p.id}','antes')">Simular foto ANTES</button>
+        <button onclick="fakePhoto('${p.id}','despues')">Simular foto DESPUÉS</button>
+        <button class="ghost-danger" onclick="removePoint('${z.id}','${p.id}')">Eliminar punto</button>
+      </div>
+    </div>
+
+    <div class="editor-card">
+      <h3>JSON actual</h3>
+      <div class="json">${escapeHtml(JSON.stringify(state, null, 2))}</div>
+    </div>
+  `;
+}
+
+function escapeHtml(str=''){
+  return String(str)
+    .replaceAll('&','&amp;')
+    .replaceAll('<','&lt;')
+    .replaceAll('>','&gt;')
+    .replaceAll('"','&quot;');
+}
+
+function copyJson(){
+  navigator.clipboard.writeText(JSON.stringify(state, null, 2));
+  alert('JSON copiado al portapapeles.');
+}
+function downloadJson(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (state.checklistName || 'checklist_emalec').replace(/\s+/g,'_') + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 500);
+}
+function resetDemo(){
+  state = baseState();
+  selectedZoneId = state.zones[0].id;
+  selectedPointId = state.zones[0].points[0].id;
+  document.getElementById('checklistName').value = state.checklistName;
+  renderAll();
+}
+function renderAll(){
+  state.checklistName = document.getElementById('checklistName').value || state.checklistName;
+  renderZones();
+  renderPaper();
+  renderEditor();
+}
+
+renderAll();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function(err){ console.error('SW error', err); });
+  });
+}
+
+</script>
+</body>
+</html>
